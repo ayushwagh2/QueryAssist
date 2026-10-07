@@ -1,106 +1,29 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const apiSelect = document.getElementById('apiSelect');
-    const textInputContainer = document.getElementById('textInputContainer');
-    const jsonInputContainer = document.getElementById('jsonInputContainer');
-    const textInputLabel = document.getElementById('textInputLabel');
-    const questionInput = document.getElementById('questionInput');
-    const jsonInput = document.getElementById('jsonInput');
-    const analyzeSpContainer = document.getElementById('analyzeSpContainer');
     const spTextInput = document.getElementById('spTextInput');
     const usageLevelInput = document.getElementById('usageLevelInput');
     const submitBtn = document.getElementById('submitBtn');
-    
+
     const loadingDiv = document.getElementById('loading');
     const resultsDiv = document.getElementById('results');
     const responseContent = document.getElementById('responseContent');
     const errorDiv = document.getElementById('error');
 
-    // Handle dropdown changes to show/hide relevant inputs
-    apiSelect.addEventListener('change', () => {
-        const val = apiSelect.value;
-        textInputContainer.classList.add('hidden');
-        jsonInputContainer.classList.add('hidden');
-        analyzeSpContainer.classList.add('hidden');
-
-        if (val.startsWith('queue-')) {
-            jsonInputContainer.classList.remove('hidden');
-            
-            // Helpful placeholder
-            if (val === 'queue-sps') {
-                jsonInput.placeholder = '{"storeProcedures": [...]}';
-            } else if (val === 'queue-tables') {
-                jsonInput.placeholder = '{"tables": [...]}';
-            } else if (val === 'queue-relationships') {
-                jsonInput.placeholder = '{"relationships": [...]}';
-            } else if (val === 'queue-functions') {
-                jsonInput.placeholder = '{"functions": [...]}';
-            }
-        } else if (val === 'analyze-sp') {
-            analyzeSpContainer.classList.remove('hidden');
-        } else {
-            textInputContainer.classList.remove('hidden');
-            jsonInputContainer.classList.add('hidden');
-            
-            if (val === 'generate-query') {
-                textInputLabel.textContent = "Requirement:";
-                questionInput.placeholder = "E.g., Give me all users with access to...";
-            } else {
-                textInputLabel.textContent = "Question:";
-                questionInput.placeholder = "E.g., What does this do?";
-            }
-        }
-    });
-
     submitBtn.addEventListener('click', performRequest);
-    questionInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            performRequest();
-        }
-    });
 
     async function performRequest() {
-        const endpoint = `/${apiSelect.value}`;
-        let payload = {};
-
-        if (apiSelect.value.startsWith('queue-')) {
-            const rawJson = jsonInput.value.trim();
-            if (!rawJson) {
-                showError("Please enter a JSON payload.");
-                return;
-            }
-            try {
-                payload = JSON.parse(rawJson);
-            } catch (e) {
-                showError("Invalid JSON: " + e.message);
-                return;
-            }
-        } else if (apiSelect.value === 'analyze-sp') {
-            const spText = spTextInput.value.trim();
-            if (!spText) {
-                showError("Please enter the Stored Procedure text.");
-                return;
-            }
-            const usageLevel = parseInt(usageLevelInput.value, 10) || 50;
-            payload = { spText: spText, usageLevel: usageLevel };
-        } else {
-            const textVal = questionInput.value.trim();
-            if (!textVal) {
-                showError("Please enter text.");
-                return;
-            }
-            
-            if (apiSelect.value === 'generate-query') {
-                payload = { requirement: textVal };
-            } else {
-                payload = { question: textVal };
-            }
+        const spText = spTextInput.value.trim();
+        if (!spText) {
+            showError("Please enter the Stored Procedure text.");
+            return;
         }
-        
+        const usageLevel = parseInt(usageLevelInput.value, 10) || 50;
+        const payload = { spText: spText, usageLevel: usageLevel };
+
         hideAll();
         loadingDiv.classList.remove('hidden');
 
         try {
-            const response = await fetch(endpoint, {
+            const response = await fetch('/analyze-sp', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -155,10 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     html += `<h3>Extracted Filters</h3><pre><code class="hljs language-sql">` + data.extractedFilters.join('\n') + `</code></pre>`;
                 }
                 
-                responseContent.innerHTML = html;
-            } else if (data && data.explanation) {
-                let markdownText = preprocessMarkdown(data.explanation);
-                let html = typeof marked !== 'undefined' ? marked.parse(markdownText) : `<pre>${markdownText}</pre>`;
                 responseContent.innerHTML = html;
             } else {
                 const text = typeof data === 'string' ? data : JSON.stringify(data, null, 2);

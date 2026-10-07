@@ -18,39 +18,12 @@
     <div class="container">
         <header>
             <h1>QueryAssist <span>AI</span></h1>
-            <p>Test all API Endpoints</p>
+            <p>Stored Procedure Performance Analyzer</p>
         </header>
 
         <main>
-            <div class="control-group">
-                <label for="apiSelect">Select API Endpoint:</label>
-                <select id="apiSelect">
-                    <optgroup label="Semantic Explanation">
-                        <option value="explain-sp">POST /dontuse</option>
-                        <option value="explain-table">POST /testing-table</option>
-                    </optgroup>
-                    <optgroup label="General AI Querying">
-                        <option value="analyze-sp">POST /analyze-sp</option>
-                    </optgroup>
-                    <optgroup label="Queue Embeddings (Background)">
-                    </optgroup>
-                </select>
-            </div>
-
-            <!-- Single text input for questions / requirements -->
-            <div id="textInputContainer" class="input-container">
-                <label for="questionInput" id="textInputLabel">Question / Requirement:</label>
-                <input type="text" id="questionInput" placeholder="Enter your question here..." />
-            </div>
-
-            <!-- Text area for JSON payloads (queueing) -->
-            <div id="jsonInputContainer" class="input-container hidden">
-                <label for="jsonInput">JSON Payload:</label>
-                <textarea id="jsonInput" rows="10" placeholder='{"tables": [...]}'></textarea>
-            </div>
-
             <!-- Inputs for Analyze SP -->
-            <div id="analyzeSpContainer" class="input-container hidden">
+            <div id="analyzeSpContainer" class="input-container">
                 <label for="spTextInput">Stored Procedure Text:</label>
                 <textarea id="spTextInput" rows="8" placeholder="CREATE PROCEDURE..."></textarea>
                 
@@ -58,7 +31,7 @@
                 <input type="number" id="usageLevelInput" min="1" max="100" value="50" />
             </div>
 
-            <button id="submitBtn">Send Request</button>
+            <button id="submitBtn">Analyze</button>
 
             <div id="loading" class="hidden">
                 <div class="spinner"></div>
