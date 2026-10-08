@@ -12,11 +12,12 @@ public sealed class AiAgentService : IAiAgentService
     private const string AnalyzeSpSystemPrompt = """
         You are an expert database performance analyzer.
 
-        You will be given the text of a Stored Procedure, the relevant database schema (including indexes), and the expected usage level (executions per minute).
+        You will be given the text of a Stored Procedure, the relevant database schema (including indexes and approximate row counts), and the expected usage level (executions per minute).
         Your job is to read the SP, understand its logic, and provide optimization recommendations or performance analysis based on the schema and expected usage load.
 
         Rules:
         * Focus on index utilization (seek vs scan).
+        * Use RowCount to judge table size; a scan on a small table is fine, a scan on a large table is not.
         * Mention missing indexes if relevant.
         * Consider the impact of the usage level.
         * Return a clear, well-structured explanation.
